@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import AccountForm from "../components/AccountForm.jsx";
 import Field from "../components/Field.jsx";
 import { useAuth } from "../lib/AuthProvider.jsx";
@@ -6,6 +6,7 @@ import { useForm } from "../lib/useForm.js";
 
 export default function Register() {
   const { register } = useAuth();
+  const { state } = useLocation();
   const form = useForm({ fullName: "", email: "", contactNumber: "", password: "" }, register);
 
   return (
@@ -16,7 +17,7 @@ export default function Register() {
       footer={
         <>
           Already registered?{" "}
-          <Link to="/login" className="font-semibold text-ink underline">
+          <Link to="/login" state={state} className="font-semibold text-ink underline">
             Log in
           </Link>
         </>

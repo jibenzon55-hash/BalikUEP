@@ -17,13 +17,16 @@ export default function Header() {
           <nav className="flex min-w-0 items-center gap-1 sm:gap-3" aria-label="Account">
             {user ? (
               <>
-                <span className="hidden truncate text-muted sm:block">{user.fullName}</span>
+                <NavLink to="/my-posts" className="button px-3 text-ink hover:bg-mist aria-[current=page]:underline">
+                  My posts
+                </NavLink>
                 <button
                   onClick={logOut}
-                  className="flex min-h-11 shrink-0 items-center gap-2 rounded-md px-3 font-semibold text-ink hover:bg-mist"
+                  title={`Signed in as ${user.fullName}`}
+                  className="button px-3 text-ink hover:bg-mist"
                 >
                   <LogOut size={18} aria-hidden="true" />
-                  Log out
+                  <span className="sr-only sm:not-sr-only">Log out</span>
                 </button>
               </>
             ) : (

@@ -26,12 +26,20 @@ spring:
       ddl-auto: validate
     properties:
       hibernate.jdbc.time_zone: UTC
+  servlet:
+    multipart:
+      max-file-size: 5MB      # one photo (FR-2.3)
+      max-request-size: 6MB   # the photo plus the text fields
 
 server:
   port: ${PORT:8080}
   forward-headers-strategy: framework
   error:
     include-message: never
+  tomcat:
+    # Read a photo that is too large to the end, so the browser gets our message
+    # instead of a broken connection
+    max-swallow-size: 30MB
 
 app:
   jwt:
@@ -40,3 +48,5 @@ app:
   admin:
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
+  # cloudinary://API_KEY:API_SECRET@CLOUD_NAME. Without it, photos are turned off
+  cloudinary-url: ${CLOUDINARY_URL:}

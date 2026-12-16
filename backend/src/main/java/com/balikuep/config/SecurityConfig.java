@@ -44,6 +44,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/health", "/api/categories").permitAll()
+                        // Only the list and single posts. Not /api/items/mine
+                        .requestMatchers(HttpMethod.GET, "/api/items", "/api/items/{id:\\d+}").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/**").authenticated()
                         // Everything else is the React frontend

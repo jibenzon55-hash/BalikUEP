@@ -1,0 +1,27 @@
+package com.balikuep.item;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+
+import java.time.Instant;
+import java.time.LocalDate;
+
+/**
+ * A post as JSON. Guests can see this, so it has no details about the person who posted it.
+ * The verification question is filled in only for the owner (FR-4.2).
+ */
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public record ItemResponse(
+        Long id, ItemType type, String title, String description, Long categoryId, String category,
+        String location, LocalDate date, String photoUrl, ItemStatus status, boolean hidden,
+        Instant createdAt, boolean mine, String verificationQuestion) {
+
+    /** The viewer's ID is null for a guest. */
+    static ItemResponse from(Item item, Long viewerId) {
+        boolean mine = item.isOwnedBy(viewerId);
+        return new ItemResponse(
+                item.getId(), item.getType(), item.getTitle(), item.getDescription(),
+                item.getCategory().getId(), item.getCategory().getName(),
+                item.getLocation(), item.getItemDate(), item.getPhotoUrl(), item.getStatus(), item.isHidden(),
+                item.getCreatedAt(), mine, mine ? item.getVerificationQuestion() : null);
+    }
+}

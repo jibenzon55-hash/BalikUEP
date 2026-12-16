@@ -25,14 +25,16 @@ export async function api(path, { method = "GET", body, signedIn = true } = {}) 
   const headers = {};
   const token = signedIn ? getToken() : null;
   if (token) headers.Authorization = `Bearer ${token}`;
-  if (body) headers["Content-Type"] = "application/json";
+  // For a form with a photo, the browser sets the content type itself
+  const isForm = body instanceof FormData;
+  if (body && !isForm) headers["Content-Type"] = "application/json";
 
   let response;
   try {
     response = await fetch(`/api${path}`, {
       method,
       headers,
-      body: body ? JSON.stringify(body) : undefined,
+      body: body && !isForm ? JSON.stringify(body) : body,
     });
   } catch {
     throw new ApiError("Can't reach the server. Check your connection and try again.", 0);

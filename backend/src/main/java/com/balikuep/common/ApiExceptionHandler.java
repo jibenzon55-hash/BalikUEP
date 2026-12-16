@@ -14,6 +14,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /** Turns every exception into an ApiError with a clear message. */
@@ -24,7 +25,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ApiError> handleApiException(ApiException ex) {
-        return ResponseEntity.status(ex.getStatus()).body(new ApiError(ex.getMessage()));
+        return ResponseEntity.status(ex.getStatus()).body(new ApiError(ex.getMessage(), ex.getFields()));
     }
 
     /** Let Spring Security answer these, see SecurityConfig. */
@@ -45,8 +46,18 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         Map<String, String> fields = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors()
-                .forEach(error -> fields.putIfAbsent(error.getField(), error.getDefaultMessage()));
-        return ResponseEntity.status(status).body(new ApiError("Check the highlighted fields.", fields));
+                .forEach(error -> fields.putIfAbsent(error.getField(),
+                        // For example, text that is not a date
+                        error.isBindingFailure() ? "Enter a valid value." : error.getDefaultMessage()));
+        return ResponseEntity.status(status).body(new ApiError(ApiError.CHECK_FIELDS, fields));
+    }
+
+    /** Photos are the only uploads, see max-file-size in application.yml. */
+    @Override
+    protected ResponseEntity<Object> handleMaxUploadSizeExceededException(
+            MaxUploadSizeExceededException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        return ResponseEntity.status(status)
+                .body(new ApiError(ApiError.CHECK_FIELDS, Map.of("photo", "This photo is larger than 5 MB.")));
     }
 
     @Override

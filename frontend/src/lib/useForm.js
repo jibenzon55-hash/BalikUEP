@@ -19,15 +19,19 @@ export function useForm(initialValues, onSubmit) {
     }
   }
 
+  function setValue(name, value) {
+    setValues((current) => ({ ...current, [name]: value }));
+  }
+
   /** The props that a <Field> needs. */
   function field(name) {
     return {
       name,
       value: values[name],
       error: error?.fields?.[name],
-      onChange: (event) => setValues({ ...values, [name]: event.target.value }),
+      onChange: (event) => setValue(name, event.target.value),
     };
   }
 
-  return { field, submit, sending, error };
+  return { values, setValue, field, submit, sending, error };
 }

@@ -9,13 +9,14 @@ WS101 Web Systems and Technologies project.
 - **Backend:** Spring Boot 3.5, Java 21, Spring Security with JWT, Spring Data JPA
 - **Frontend:** React, Tailwind CSS, Vite
 - **Database:** MySQL for development, TiDB Cloud for the online demo
+- **Photos:** Cloudinary
 - **Hosting:** Docker on Render
 
 ## Progress
 
 - [x] Accounts: register, log in, log out, USER and ADMIN roles
-- [ ] Item posts with photos
-- [ ] Search and filters
+- [x] Item posts with photos, and My Posts
+- [x] Search and filters
 - [ ] Claims and verification
 - [ ] AI matching
 - [ ] Administration
@@ -24,7 +25,7 @@ WS101 Web Systems and Technologies project.
 
 You need Java 21, Node 20.19 or newer, and Docker.
 
-1. Copy `.env.example` to `.env`, then fill in `JWT_SECRET` and `ADMIN_PASSWORD`.
+1. Copy `.env.example` to `.env`, then fill in `JWT_SECRET` and `ADMIN_PASSWORD`. To upload photos, also fill in `CLOUDINARY_URL` from a free account at https://cloudinary.com.
 2. Start the database from the project folder:
 
    ```
@@ -70,6 +71,7 @@ Run the backend tests with `sh mvnw test` inside `backend`. They use a temporary
    | `DB_PASSWORD` | The TiDB password |
    | `ADMIN_EMAIL` | The administrator's login email |
    | `ADMIN_PASSWORD` | A strong password for the administrator |
+   | `CLOUDINARY_URL` | `cloudinary://API_KEY:API_SECRET@CLOUD_NAME`, from your Cloudinary account |
 
 4. Wait for the build, then open the `onrender.com` address.
 
@@ -84,6 +86,8 @@ backend/src/main/java/com/balikuep/
   auth/       register, log in, and tokens
   user/       the users table
   category/   the categories table and its API
+  item/       lost and found posts, and search
+  photo/      photo checks and Cloudinary
   common/     error messages and the health check
   config/     security, tokens, startup data, serving the frontend
 backend/src/main/resources/schema.sql   all database tables

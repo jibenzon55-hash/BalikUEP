@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /** The "app" section of application.yml. */
 @ConfigurationProperties("app")
-public record AppProperties(Jwt jwt, Admin admin) {
+public record AppProperties(Jwt jwt, Admin admin, String cloudinaryUrl) {
 
     public record Jwt(String secret, Duration expiresIn) {
     }

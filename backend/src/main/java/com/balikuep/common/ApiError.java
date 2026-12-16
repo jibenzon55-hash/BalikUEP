@@ -7,6 +7,8 @@ import java.util.Map;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record ApiError(String message, Map<String, String> fields) {
 
+    public static final String CHECK_FIELDS = "Check the highlighted fields.";
+
     public ApiError(String message) {
         this(message, null);
     }
