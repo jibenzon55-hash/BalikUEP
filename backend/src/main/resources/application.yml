@@ -1,0 +1,42 @@
+# Every secret comes from an environment variable.
+# On a laptop, put them in a .env file in the project root (see .env.example).
+spring:
+  application:
+    name: balikuep
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      # Close idle connections before the cloud database does
+      idle-timeout: 180000
+      max-lifetime: 240000
+  sql:
+    init:
+      mode: always   # runs schema.sql, which only creates missing tables
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+  error:
+    include-message: never
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    expires-in: 24h
+  admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}

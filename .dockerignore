@@ -1,0 +1,7 @@
+.git
+.env
+_handoffs
+**/node_modules
+**/target
+frontend/dist
+backend/src/main/resources/static

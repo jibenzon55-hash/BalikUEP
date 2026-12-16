@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+/* The look comes from a lost and found luggage tag:
+   manila card, ballpoint ink, and a punched hole. */
+@theme {
+  --font-sans: "Figtree Variable", sans-serif;
+  --font-display: "Gabarito Variable", sans-serif;
+
+  --color-ink: #1f3c88;
+  --color-ink-dark: #162c66;
+  --color-text: #1d2540;
+  --color-muted: #566080;
+  --color-line: #cfd6e8;
+  --color-mist: #f1f4fb;
+  --color-manila: #f3cf7f;
+  --color-manila-light: #fbeac2;
+  --color-danger: #b3261e;
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-text antialiased;
+  }
+  h1,
+  h2 {
+    @apply font-display font-bold text-balance;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-manila);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-ink);
+  }
+}
+
+@utility button {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2 font-semibold;
+}
+@utility button-primary {
+  @apply button bg-ink text-white hover:bg-ink-dark disabled:opacity-60;
+}
+@utility button-plain {
+  @apply button border border-ink text-ink hover:bg-mist;
+}
+
+/* Cut corners on the string end, like a paper tag */
+@utility tag {
+  clip-path: polygon(2.5rem 0, 100% 0, 100% 100%, 2.5rem 100%, 0 calc(100% - 2.5rem), 0 2.5rem);
+}

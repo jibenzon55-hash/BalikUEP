@@ -1,0 +1,24 @@
+# Secrets
+.env
+
+# Backend
+backend/target/
+# The built frontend, copied here by "npm run build"
+backend/src/main/resources/static/
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# Editors and system files
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+*.iml
+.DS_Store
+
+# Local notes, not part of the submission
+_handoffs/
