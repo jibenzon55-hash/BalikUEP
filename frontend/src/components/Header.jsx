@@ -7,18 +7,21 @@ export default function Header() {
 
   return (
     <header className="border-b border-line">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 px-4 py-3 sm:px-6">
         <Link to="/" className="flex shrink-0 items-center gap-2 font-display text-xl font-bold text-ink">
           <img src="/tag.svg" alt="" className="size-8" />
           BalikUEP
         </Link>
 
         {!checking && (
-          <nav className="flex min-w-0 items-center gap-1 sm:gap-3" aria-label="Account">
+          <nav className="ml-auto flex min-w-0 items-center gap-1 sm:gap-3" aria-label="Account">
             {user ? (
               <>
                 <NavLink to="/my-posts" className="button px-3 text-ink hover:bg-mist aria-[current=page]:underline">
                   My posts
+                </NavLink>
+                <NavLink to="/my-claims" className="button px-3 text-ink hover:bg-mist aria-[current=page]:underline">
+                  My claims
                 </NavLink>
                 <button
                   onClick={logOut}

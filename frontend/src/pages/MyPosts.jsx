@@ -32,10 +32,18 @@ export default function MyPosts() {
               <p className="break-words text-muted">
                 {item.location}, {formatDate(item.date)}
               </p>
+              {item.pendingClaims > 0 && (
+                <p className="font-semibold text-ink">{describeClaims(item)}</p>
+              )}
             </div>
           </li>
         ))}
       </ul>
     </>
   );
+}
+
+function describeClaims({ pendingClaims, status }) {
+  const count = pendingClaims === 1 ? "1 claim" : `${pendingClaims} claims`;
+  return status === "OPEN" ? `${count} to review` : `${count} on hold`;
 }

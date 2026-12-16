@@ -34,7 +34,7 @@ export default function ConfirmButton({ label, question, confirmLabel, onConfirm
           {sending ? "One moment…" : confirmLabel}
         </button>
         <button className="button-plain" onClick={() => setAsking(false)} disabled={sending} autoFocus>
-          Cancel
+          Go back
         </button>
       </div>
     </div>

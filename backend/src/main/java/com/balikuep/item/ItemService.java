@@ -2,6 +2,8 @@ package com.balikuep.item;
 
 import com.balikuep.category.Category;
 import com.balikuep.category.CategoryRepository;
+import com.balikuep.claim.ClaimRepository;
+import com.balikuep.claim.ClaimStatus;
 import com.balikuep.common.ApiException;
 import com.balikuep.photo.Photo;
 import com.balikuep.photo.PhotoStorage;
@@ -19,8 +21,11 @@ import org.springframework.web.multipart.MultipartFile;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * The rules for posts. Photos are uploaded before a transaction starts,
@@ -38,14 +43,16 @@ public class ItemService {
     private final ItemRepository items;
     private final CategoryRepository categories;
     private final UserRepository users;
+    private final ClaimRepository claims;
     private final PhotoStorage photos;
     private final TransactionTemplate transaction;
 
     public ItemService(ItemRepository items, CategoryRepository categories, UserRepository users,
-                       PhotoStorage photos, TransactionTemplate transaction) {
+                       ClaimRepository claims, PhotoStorage photos, TransactionTemplate transaction) {
         this.items = items;
         this.categories = categories;
         this.users = users;
+        this.claims = claims;
         this.photos = photos;
         this.transaction = transaction;
     }
@@ -63,8 +70,10 @@ public class ItemService {
     }
 
     public List<ItemResponse> mine(Long userId) {
+        Map<Long, Long> pendingClaims = claims.countPendingByItem(userId).stream().collect(Collectors.toMap(
+                ClaimRepository.PendingClaims::getItemId, ClaimRepository.PendingClaims::getTotal));
         return items.findByOwnerIdOrderByCreatedAtDescIdDesc(userId).stream()
-                .map(item -> ItemResponse.from(item, userId))
+                .map(item -> ItemResponse.forMyPosts(item, pendingClaims.getOrDefault(item.getId(), 0L)))
                 .toList();
     }
 
@@ -72,7 +81,7 @@ public class ItemService {
     public ItemResponse view(Long id, Long viewerId, boolean admin) {
         return items.findWithCategoryById(id)
                 .filter(item -> !item.isHidden() || admin || item.isOwnedBy(viewerId))
-                .map(item -> ItemResponse.from(item, viewerId))
+                .map(item -> admin ? ItemResponse.forAdmin(item, viewerId) : ItemResponse.from(item, viewerId))
                 .orElseThrow(ItemService::notFound);
     }
 
@@ -107,6 +116,7 @@ public class ItemService {
         Result result = saveOrDeletePhoto(photo, () -> transaction.execute(status -> {
             // Read the post again. It may have changed while the photo was uploading
             Item item = requireOwner(items.findAndLockById(id), userId);
+            checkQuestion(item, request);
             String oldPhotoId = null;
             if (photo != null || removePhoto) {
                 oldPhotoId = item.getPhotoId();
@@ -153,6 +163,16 @@ public class ItemService {
         }
         return categories.findById(request.categoryId())
                 .orElseThrow(() -> ApiException.field("categoryId", "Choose a category from the list."));
+    }
+
+    /** The answers people already gave must still fit the question. */
+    private void checkQuestion(Item item, ItemRequest request) {
+        if (item.getType() == ItemType.FOUND
+                && !Objects.equals(item.getVerificationQuestion(), request.verificationQuestion())
+                && claims.existsByItemIdAndStatusIn(item.getId(), ClaimStatus.ACTIVE)) {
+            throw ApiException.field("verificationQuestion",
+                    "Someone already answered this question, so it can't change while their claim is active.");
+        }
     }
 
     private static Item requireOwner(Optional<Item> found, Long userId) {

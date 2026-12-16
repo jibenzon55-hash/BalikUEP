@@ -8,6 +8,7 @@ import EditItem from "./pages/EditItem.jsx";
 import Home from "./pages/Home.jsx";
 import ItemDetails from "./pages/ItemDetails.jsx";
 import Login from "./pages/Login.jsx";
+import MyClaims from "./pages/MyClaims.jsx";
 import MyPosts from "./pages/MyPosts.jsx";
 import Register from "./pages/Register.jsx";
 import NotFound from "./pages/NotFound.jsx";
@@ -36,6 +37,7 @@ export default function App() {
             <Route path="/items/new" element={<CreateItem />} />
             <Route path="/items/:id/edit" element={<EditItem />} />
             <Route path="/my-posts" element={<MyPosts />} />
+            <Route path="/my-claims" element={<MyClaims />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>

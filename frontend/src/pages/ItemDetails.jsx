@@ -1,11 +1,13 @@
-import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import ClaimItem from "../components/ClaimItem.jsx";
 import ConfirmButton from "../components/ConfirmButton.jsx";
 import ItemLabels from "../components/ItemLabels.jsx";
 import Message from "../components/Message.jsx";
+import ReceivedClaims from "../components/ReceivedClaims.jsx";
 import NotFound from "./NotFound.jsx";
 import { api } from "../lib/api.js";
-import { formatDate, photoUrl } from "../lib/format.js";
+import { useAuth } from "../lib/AuthProvider.jsx";
+import { formatDate, formatDay, photoUrl } from "../lib/format.js";
 import { useApi } from "../lib/useApi.js";
 
 export default function ItemDetails() {
@@ -15,15 +17,13 @@ export default function ItemDetails() {
 }
 
 function Details({ id }) {
-  const { data, error, loading } = useApi(`/items/${id}`);
-  // The post as the server returned it after "Mark as resolved"
-  const [changed, setChanged] = useState(null);
+  const { user } = useAuth();
+  const { data: item, error, loading, reload } = useApi(`/items/${id}`);
 
   if (loading) return <p className="text-muted">Loading the post…</p>;
   if (error?.status === 404) return <NotFound />;
   if (error) return <Message>{error.message}</Message>;
 
-  const item = changed ?? data;
   const lost = item.type === "LOST";
 
   return (
@@ -46,15 +46,15 @@ function Details({ id }) {
           <Detail name={lost ? "Last seen" : "Found at"}>{item.location}</Detail>
           <Detail name={lost ? "Lost on" : "Found on"}>{formatDate(item.date)}</Detail>
           <Detail name="Category">{item.category}</Detail>
-          <Detail name="Posted">{new Date(item.createdAt).toLocaleDateString("en-US", { dateStyle: "medium" })}</Detail>
+          <Detail name="Posted">{formatDay(item.createdAt)}</Detail>
           {item.verificationQuestion && (
-            <Detail name="Your question">
+            <Detail name={item.mine ? "Your question" : "Question"}>
               {item.verificationQuestion}
-              <span className="block text-sm text-muted">Not shown on this page to anyone else.</span>
+              <span className="block text-sm text-muted">Shown only to people who start a claim.</span>
             </Detail>
           )}
         </dl>
-        {item.mine && <OwnerActions item={item} onChange={setChanged} />}
+        {item.mine && <OwnerActions item={item} onChange={reload} />}
         {!item.mine && lost && item.status === "OPEN" && (
           <p className="mt-6 rounded-md bg-mist p-4">
             Did you find this?{" "}
@@ -64,6 +64,8 @@ function Details({ id }) {
             so its owner can claim it.
           </p>
         )}
+        {!item.mine && !lost && <ClaimItem item={item} />}
+        {!lost && (item.mine || user?.role === "ADMIN") && <ReceivedClaims item={item} onChange={reload} />}
       </div>
     </article>
   );
@@ -92,7 +94,10 @@ function OwnerActions({ item, onChange }) {
           label="Mark as resolved"
           question="Did you get it back? The post will leave the search results."
           confirmLabel="Yes, mark as resolved"
-          onConfirm={async () => onChange(await api(`/items/${item.id}/resolve`, { method: "PATCH" }))}
+          onConfirm={async () => {
+            await api(`/items/${item.id}/resolve`, { method: "PATCH" });
+            onChange();
+          }}
         />
       )}
       {!hasApprovedClaim && (

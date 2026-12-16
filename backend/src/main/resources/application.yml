@@ -17,6 +17,9 @@ spring:
       # Close idle connections before the cloud database does
       idle-timeout: 180000
       max-lifetime: 240000
+      # After waiting for a locked item, a request must see what the other request saved.
+      # TiDB's default would still show the old data.
+      transaction-isolation: TRANSACTION_READ_COMMITTED
   sql:
     init:
       mode: always   # runs schema.sql, which only creates missing tables

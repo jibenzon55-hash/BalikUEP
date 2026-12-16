@@ -107,6 +107,10 @@ public class Item {
         return owner.getId().equals(userId);
     }
 
+    public User getOwner() {
+        return owner;
+    }
+
     public Long getId() {
         return id;
     }

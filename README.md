@@ -17,7 +17,7 @@ WS101 Web Systems and Technologies project.
 - [x] Accounts: register, log in, log out, USER and ADMIN roles
 - [x] Item posts with photos, and My Posts
 - [x] Search and filters
-- [ ] Claims and verification
+- [x] Claims and verification, and My Claims
 - [ ] AI matching
 - [ ] Administration
 
@@ -87,6 +87,7 @@ backend/src/main/java/com/balikuep/
   user/       the users table
   category/   the categories table and its API
   item/       lost and found posts, and search
+  claim/      claims on found items, from the answer to the handover
   photo/      photo checks and Cloudinary
   common/     error messages and the health check
   config/     security, tokens, startup data, serving the frontend

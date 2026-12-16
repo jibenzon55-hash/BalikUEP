@@ -30,7 +30,7 @@ export default function Register() {
         type="tel"
         autoComplete="tel"
         maxLength={20}
-        hint="Shared only with the other person after a claim is approved."
+        hint="This and your name and email are shared only with the other person after a claim is approved."
         {...form.field("contactNumber")}
       />
       <Field
