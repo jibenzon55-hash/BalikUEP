@@ -5,6 +5,7 @@ import ItemLabels from "../components/ItemLabels.jsx";
 import Message from "../components/Message.jsx";
 import PossibleMatches from "../components/PossibleMatches.jsx";
 import ReceivedClaims from "../components/ReceivedClaims.jsx";
+import VisibilityButton from "../components/VisibilityButton.jsx";
 import NotFound from "./NotFound.jsx";
 import { api } from "../lib/api.js";
 import { useAuth } from "../lib/AuthProvider.jsx";
@@ -26,6 +27,7 @@ function Details({ id }) {
   if (error) return <Message>{error.message}</Message>;
 
   const lost = item.type === "LOST";
+  const admin = user?.role === "ADMIN";
 
   return (
     <article className={item.photoUrl ? "grid gap-8 md:grid-cols-2" : "max-w-2xl"}>
@@ -56,6 +58,12 @@ function Details({ id }) {
           )}
         </dl>
         {item.mine && <OwnerActions item={item} onChange={reload} />}
+        {admin && (
+          <div className="mt-8 flex flex-wrap items-center gap-3 rounded-md border border-line p-4">
+            <p className="flex-1 font-semibold">Administration</p>
+            <VisibilityButton item={item} onChange={reload} />
+          </div>
+        )}
         {item.mine && item.status === "OPEN" && !item.hidden && <PossibleMatches item={item} />}
         {!item.mine && lost && item.status === "OPEN" && (
           <p className="mt-6 rounded-md bg-mist p-4">
@@ -67,7 +75,7 @@ function Details({ id }) {
           </p>
         )}
         {!item.mine && !lost && <ClaimItem item={item} />}
-        {!lost && (item.mine || user?.role === "ADMIN") && <ReceivedClaims item={item} onChange={reload} />}
+        {!lost && (item.mine || admin) && <ReceivedClaims item={item} onChange={reload} />}
       </div>
     </article>
   );

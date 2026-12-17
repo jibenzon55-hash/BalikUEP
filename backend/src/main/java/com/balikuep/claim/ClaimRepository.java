@@ -1,5 +1,7 @@
 package com.balikuep.claim;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -16,6 +18,15 @@ public interface ClaimRepository extends JpaRepository<Claim, Long> {
 
     @EntityGraph(attributePaths = {"item.owner", "claimant"})
     List<Claim> findByClaimantIdOrderByCreatedAtDescIdDesc(Long claimantId);
+
+    @Override
+    @EntityGraph(attributePaths = {"item.owner", "claimant"})
+    Page<Claim> findAll(Pageable page);
+
+    @EntityGraph(attributePaths = {"item.owner", "claimant"})
+    Page<Claim> findByStatus(ClaimStatus status, Pageable page);
+
+    long countByStatus(ClaimStatus status);
 
     List<Claim> findByItemIdAndStatus(Long itemId, ClaimStatus status);
 

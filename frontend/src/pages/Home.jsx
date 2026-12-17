@@ -1,8 +1,9 @@
 import { useRef } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import Filters from "../components/Filters.jsx";
 import ItemCard from "../components/ItemCard.jsx";
 import Message from "../components/Message.jsx";
+import Pages from "../components/Pages.jsx";
 import PostButtons from "../components/PostButtons.jsx";
 import { useApi } from "../lib/useApi.js";
 
@@ -11,12 +12,6 @@ export default function Home() {
   const [params, setParams] = useSearchParams();
   const { data, error, loading } = useApi(`/items?${params}`);
   const results = useRef(null);
-
-  function pageLink(page) {
-    const next = new URLSearchParams(params);
-    next.set("page", page);
-    return `/?${next}`;
-  }
 
   const showResults = () => results.current.scrollIntoView();
 
@@ -52,19 +47,11 @@ export default function Home() {
           {!data && !error && <p className="text-muted">Loading posts…</p>}
           {data && <h2 className="text-2xl">{countPosts(data.totalItems)}</h2>}
         </div>
-        {data && data.items.length === 0 && (
-          <p className="mt-2 text-muted">
-            {data.totalItems > 0 ? (
-              <Link to={pageLink(1)} className="font-semibold text-ink underline">
-                Go to the first page
-              </Link>
-            ) : (
-              "Try fewer words or filters, or post the item so others can look for it."
-            )}
-          </p>
+        {data?.totalItems === 0 && (
+          <p className="mt-2 text-muted">Try fewer words or filters, or post the item so others can look for it.</p>
         )}
         {data && (
-          <ul className={`mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 ${loading ? "opacity-60" : ""}`}>
+          <ul className={`mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 ${loading ? "opacity-60" : ""}`}>
             {data.items.map((item) => (
               <li key={item.id}>
                 <ItemCard item={item} />
@@ -72,27 +59,7 @@ export default function Home() {
             ))}
           </ul>
         )}
-        {data && data.totalPages > 1 && data.items.length > 0 && (
-          <nav className="mt-8 flex items-center justify-between gap-3" aria-label="Pages">
-            <span className="flex-1">
-              {data.page > 1 && (
-                <Link to={pageLink(data.page - 1)} onClick={showResults} className="button-plain">
-                  Newer
-                </Link>
-              )}
-            </span>
-            <span className="text-muted">
-              Page {data.page} of {data.totalPages}
-            </span>
-            <span className="flex-1 text-right">
-              {data.page < data.totalPages && (
-                <Link to={pageLink(data.page + 1)} onClick={showResults} className="button-plain">
-                  Older
-                </Link>
-              )}
-            </span>
-          </nav>
-        )}
+        {data && <Pages data={data} onMove={showResults} />}
       </section>
     </>
   );

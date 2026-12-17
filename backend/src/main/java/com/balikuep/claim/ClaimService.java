@@ -1,12 +1,15 @@
 package com.balikuep.claim;
 
 import com.balikuep.common.ApiException;
+import com.balikuep.common.PageResponse;
 import com.balikuep.item.Item;
 import com.balikuep.item.ItemRepository;
 import com.balikuep.item.ItemStatus;
 import com.balikuep.item.ItemType;
 import com.balikuep.user.User;
 import com.balikuep.user.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -62,6 +65,14 @@ public class ClaimService {
         return claims.findByItemIdOrderByCreatedAtDescIdDesc(itemId).stream()
                 .map(claim -> respond(claim, viewerId, admin))
                 .toList();
+    }
+
+    /** Every claim on the site, for administrators (FR-6.1). A null status means all of them. */
+    @Transactional(readOnly = true)
+    public PageResponse<ClaimResponse> all(ClaimStatus status, int page, Long adminId) {
+        PageRequest request = PageResponse.newestFirst(page);
+        Page<Claim> found = status == null ? claims.findAll(request) : claims.findByStatus(status, request);
+        return PageResponse.from(found.map(claim -> ClaimResponse.forAdmin(claim, adminId)));
     }
 
     /** Reserves the item. Other pending claims stay as they are. */

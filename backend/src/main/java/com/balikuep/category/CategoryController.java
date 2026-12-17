@@ -9,9 +9,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/categories")
 public class CategoryController {
 
-    public record CategoryResponse(Long id, String name) {
-    }
-
     private final CategoryRepository categories;
 
     public CategoryController(CategoryRepository categories) {
@@ -21,7 +18,7 @@ public class CategoryController {
     @GetMapping
     public List<CategoryResponse> list() {
         return categories.findAllByOrderByNameAsc().stream()
-                .map(category -> new CategoryResponse(category.getId(), category.getName()))
+                .map(CategoryResponse::from)
                 .toList();
     }
 }

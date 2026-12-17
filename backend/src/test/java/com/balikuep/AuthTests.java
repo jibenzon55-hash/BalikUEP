@@ -130,9 +130,9 @@ class AuthTests {
 
         mvc.perform(get("/api/admin/stats").header("Authorization", "Bearer " + user))
                 .andExpect(status().isForbidden());
-        // Not built yet, so an administrator gets past security and finds nothing
+        mvc.perform(get("/api/admin/stats")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/admin/stats").header("Authorization", "Bearer " + admin))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isOk());
     }
 
     @Test

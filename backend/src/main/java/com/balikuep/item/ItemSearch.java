@@ -11,6 +11,7 @@ import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /** The search words and filters of the home page (FR-3.1 and FR-3.2). All of them are optional. */
@@ -30,12 +31,7 @@ public record ItemSearch(
             // Returned and resolved posts are finished, so they leave the board
             rules.add(item.get("status").in(ItemStatus.OPEN, ItemStatus.RESERVED));
 
-            if (StringUtils.hasText(q)) {
-                // Every word must appear, in the title or in the description
-                for (String word : q.trim().split("\\s+")) {
-                    rules.add(cb.or(contains(cb, item, "title", word), contains(cb, item, "description", word)));
-                }
-            }
+            rules.addAll(containsWords(cb, item, q));
             if (type != null) {
                 rules.add(cb.equal(item.get("type"), type));
             }
@@ -53,6 +49,16 @@ public record ItemSearch(
             }
             return cb.and(rules.toArray(Predicate[]::new));
         };
+    }
+
+    /** Every word must appear, in the title or in the description. */
+    static List<Predicate> containsWords(CriteriaBuilder cb, Root<Item> item, String words) {
+        if (!StringUtils.hasText(words)) {
+            return List.of();
+        }
+        return Arrays.stream(words.trim().split("\\s+"))
+                .map(word -> cb.or(contains(cb, item, "title", word), contains(cb, item, "description", word)))
+                .toList();
     }
 
     /** % and _ have a special meaning in LIKE, so a "!" in front makes them normal characters. */

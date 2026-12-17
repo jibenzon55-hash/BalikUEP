@@ -20,7 +20,7 @@ WS101 Web Systems and Technologies project.
 - [x] Search and filters
 - [x] Claims and verification, and My Claims
 - [x] AI matching
-- [ ] Administration
+- [x] Administration: dashboard, hiding posts, all claims, and categories
 
 ## Run it on your computer
 
@@ -61,6 +61,15 @@ Run the backend tests with `sh mvnw test` inside `backend`. They use a temporary
 
 A match is only a suggestion. It never approves a claim. To use another Gemini model, set `GEMINI_MODEL`.
 
+## Administration
+
+Log in with `ADMIN_EMAIL` and `ADMIN_PASSWORD`, then select **Admin** at the top.
+
+- The dashboard counts the open posts, pending claims, and returned items. Select a number to see the list behind it.
+- **Posts** lists every post. A hidden post leaves the search, and only its owner and administrators can open it. It can be restored at any time.
+- **Claims** lists every claim. To approve or reject one, open its item.
+- **Categories** can be added, renamed, and deleted. A category that a post uses can't be deleted.
+
 ## Put it online
 
 ### 1. Database (TiDB Cloud)
@@ -99,13 +108,14 @@ backend/src/main/java/com/balikuep/
   category/   the categories table and its API
   item/       lost and found posts, and search
   claim/      claims on found items, from the answer to the handover
+  admin/      the API for administrators: counts, posts, claims, and categories
   match/      AI matching: choosing posts, asking Gemini, and saving the results
   photo/      photo checks and Cloudinary
   common/     error messages and the health check
   config/     security, tokens, startup data, serving the frontend
 backend/src/main/resources/schema.sql   all database tables
 frontend/src/
-  pages/      one file per screen
+  pages/      one file per screen, and the admin screens in admin/
   components/ shared parts of the interface
   lib/        API calls, sign-in state, and forms
 Dockerfile    builds the frontend and backend into one app

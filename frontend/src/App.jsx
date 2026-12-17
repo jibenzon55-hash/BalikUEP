@@ -1,8 +1,13 @@
 import { useEffect } from "react";
-import { Route, Routes, useLocation, useNavigationType } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useNavigationType } from "react-router-dom";
+import AdminOnly from "./components/AdminOnly.jsx";
 import Header from "./components/Header.jsx";
 import GuestOnly from "./components/GuestOnly.jsx";
 import SignedInOnly from "./components/SignedInOnly.jsx";
+import Admin from "./pages/admin/Admin.jsx";
+import AdminCategories from "./pages/admin/AdminCategories.jsx";
+import AdminClaims from "./pages/admin/AdminClaims.jsx";
+import AdminPosts from "./pages/admin/AdminPosts.jsx";
 import CreateItem from "./pages/CreateItem.jsx";
 import EditItem from "./pages/EditItem.jsx";
 import Home from "./pages/Home.jsx";
@@ -38,6 +43,14 @@ export default function App() {
             <Route path="/items/:id/edit" element={<EditItem />} />
             <Route path="/my-posts" element={<MyPosts />} />
             <Route path="/my-claims" element={<MyClaims />} />
+            <Route element={<AdminOnly />}>
+              <Route path="/admin" element={<Admin />}>
+                <Route index element={<Navigate to="posts" replace />} />
+                <Route path="posts" element={<AdminPosts />} />
+                <Route path="claims" element={<AdminClaims />} />
+                <Route path="categories" element={<AdminCategories />} />
+              </Route>
+            </Route>
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>

@@ -112,6 +112,11 @@ public class Item {
         this.status = status;
     }
 
+    /** A hidden post is visible only to its owner and administrators (FR-6.2). */
+    public void setHidden(boolean hidden) {
+        this.hidden = hidden;
+    }
+
     public boolean isOwnedBy(Long userId) {
         return owner.getId().equals(userId);
     }

@@ -5,12 +5,14 @@ import com.balikuep.category.CategoryRepository;
 import com.balikuep.claim.ClaimRepository;
 import com.balikuep.claim.ClaimStatus;
 import com.balikuep.common.ApiException;
+import com.balikuep.common.PageResponse;
 import com.balikuep.match.MatchResponse;
 import com.balikuep.match.MatchService;
 import com.balikuep.photo.Photo;
 import com.balikuep.photo.PhotoStorage;
 import com.balikuep.user.User;
 import com.balikuep.user.UserRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -72,6 +74,25 @@ public class ItemService {
         return new ItemPage(
                 found.map(item -> ItemResponse.from(item, viewerId)).getContent(),
                 found.getNumber() + 1, found.getTotalPages(), found.getTotalElements());
+    }
+
+    /** Every post on the site, for administrators (FR-6.1). */
+    public PageResponse<AdminItemResponse> searchAll(AdminItemSearch search, int page, Long adminId) {
+        Page<Item> found = items.findAll(search.toSpecification(), PageResponse.newestFirst(page));
+        return PageResponse.from(found.map(item -> AdminItemResponse.from(item, adminId)));
+    }
+
+    /** Hides or restores a post, for administrators (FR-6.2). Its claims and matches stay in the database. */
+    public AdminItemResponse setHidden(Long id, boolean hidden, Long adminId) {
+        return transaction.execute(status -> {
+            Item item = items.findAndLockById(id).orElseThrow(ItemService::notFound);
+            boolean restored = item.isHidden() && !hidden;
+            item.setHidden(hidden);
+            if (restored) {
+                matching.checkRestored(item);
+            }
+            return AdminItemResponse.from(item, adminId);
+        });
     }
 
     public List<ItemResponse> mine(Long userId) {
@@ -177,7 +198,7 @@ public class ItemService {
             throw ApiException.field("verificationQuestion", "Enter a question that only the real owner can answer.");
         }
         return categories.findById(request.categoryId())
-                .orElseThrow(() -> ApiException.field("categoryId", "Choose a category from the list."));
+                .orElseThrow(ItemService::categoryMissing);
     }
 
     /** The answers people already gave must still fit the question. */
@@ -207,7 +228,8 @@ public class ItemService {
             if (photo != null) {
                 photos.delete(photo.id());
             }
-            throw ex;
+            // An administrator deleted the category in the meantime
+            throw ex instanceof DataIntegrityViolationException ? categoryMissing() : ex;
         }
     }
 
@@ -217,6 +239,10 @@ public class ItemService {
 
     private static ApiException photoRequired() {
         return ApiException.field("photo", "Add a photo of the item you found.");
+    }
+
+    private static ApiException categoryMissing() {
+        return ApiException.field("categoryId", "Choose a category from the list.");
     }
 
     private static ApiException notFound() {

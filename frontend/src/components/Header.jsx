@@ -17,16 +17,21 @@ export default function Header() {
           <nav className="ml-auto flex min-w-0 items-center gap-1 sm:gap-3" aria-label="Account">
             {user ? (
               <>
-                <NavLink to="/my-posts" className="button px-3 text-ink hover:bg-mist aria-[current=page]:underline">
+                {user.role === "ADMIN" && (
+                  <NavLink to="/admin" className="button px-2 text-ink hover:bg-mist aria-[current=page]:underline sm:px-3">
+                    Admin
+                  </NavLink>
+                )}
+                <NavLink to="/my-posts" className="button px-2 text-ink hover:bg-mist aria-[current=page]:underline sm:px-3">
                   My posts
                 </NavLink>
-                <NavLink to="/my-claims" className="button px-3 text-ink hover:bg-mist aria-[current=page]:underline">
+                <NavLink to="/my-claims" className="button px-2 text-ink hover:bg-mist aria-[current=page]:underline sm:px-3">
                   My claims
                 </NavLink>
                 <button
                   onClick={logOut}
                   title={`Signed in as ${user.fullName}`}
-                  className="button px-3 text-ink hover:bg-mist"
+                  className="button px-2 text-ink hover:bg-mist sm:px-3"
                 >
                   <LogOut size={18} aria-hidden="true" />
                   <span className="sr-only sm:not-sr-only">Log out</span>
@@ -34,7 +39,7 @@ export default function Header() {
               </>
             ) : (
               <>
-                <NavLink to="/login" className="button px-3 text-ink hover:bg-mist">
+                <NavLink to="/login" className="button px-2 text-ink hover:bg-mist sm:px-3">
                   Log in
                 </NavLink>
                 <NavLink to="/register" className="button-primary px-4">

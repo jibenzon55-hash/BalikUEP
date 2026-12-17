@@ -49,6 +49,17 @@ public class MatchService {
         start(item);
     }
 
+    /**
+     * Call this after an administrator restored a post, in the same transaction. Posts made while it was
+     * hidden were not compared with it. Its old matches still count, because every edit removes them.
+     */
+    @Transactional
+    public void checkRestored(Item item) {
+        if (canMatch(item)) {
+            start(item);
+        }
+    }
+
     /** The matches of a post, for its owner. A check that failed or never ran starts again. */
     @Transactional
     public MatchList forOwner(Long itemId, Long userId) {

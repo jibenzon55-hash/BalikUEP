@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
@@ -313,6 +314,41 @@ class MatchTests {
         awaitStatus(lost(ana, Map.of()), ana, "DONE").andExpect(jsonPath("$.matches.length()").value(1));
     }
 
+    // Hiding and restoring (FR-6.2)
+
+    @Test
+    void aRestoredPostIsComparedWithPostsMadeWhileItWasHidden() throws Exception {
+        long before = found(ben, Map.of());
+        long lost = lost(ana, Map.of());
+        awaitStatus(lost, ana, "DONE");
+        setHidden(lost, true);
+        view(lost, ana).andExpect(jsonPath("$.matches").isEmpty());
+        long during = found(ben, Map.of("date", "2026-12-15"));
+        awaitStatus(during, ben, "DONE").andExpect(jsonPath("$.matches").isEmpty());
+
+        setHidden(lost, false);
+        awaitStatus(lost, ana, "DONE").andExpect(jsonPath("$.matches.length()").value(2));
+        view(before, ben).andExpect(jsonPath("$.matches[0].item.id").value(lost));
+        view(during, ben).andExpect(jsonPath("$.matches[0].item.id").value(lost));
+
+        // Restoring a visible post changes nothing
+        clearInvocations(scorer);
+        setHidden(lost, false);
+        view(lost, ana).andExpect(jsonPath("$.status").value("DONE"));
+        verify(scorer, never()).score(any(), any());
+    }
+
+    @Test
+    void aRestoredPostKeepsItsMatchesWhenTheAiFails() throws Exception {
+        found(ben, Map.of());
+        long lost = lost(ana, Map.of());
+        awaitStatus(lost, ana, "DONE");
+        doThrow(new IllegalStateException("Gemini is down")).when(scorer).score(any(), any());
+        setHidden(lost, true);
+        setHidden(lost, false);
+        awaitStatus(lost, ana, "UNAVAILABLE").andExpect(jsonPath("$.matches.length()").value(1));
+    }
+
     // Fallback (FR-5.5)
 
     @Test
@@ -438,6 +474,13 @@ class MatchTests {
         form.forEach(request::param);
         request.file(new MockMultipartFile("photo", "photo.jpg", "image/jpeg", new byte[] {1}));
         return mvc.perform(request.header("Authorization", "Bearer " + token));
+    }
+
+    private void setHidden(long id, boolean hidden) throws Exception {
+        String admin = tokens.createToken(users.findByEmail("admin@example.com").orElseThrow());
+        mvc.perform(patch("/api/admin/items/" + id + "/visibility").header("Authorization", "Bearer " + admin)
+                .contentType(MediaType.APPLICATION_JSON).content("{\"hidden\": " + hidden + "}"))
+                .andExpect(status().isOk());
     }
 
     private void setStatus(long id, String status) {

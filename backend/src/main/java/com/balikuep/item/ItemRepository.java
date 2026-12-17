@@ -16,11 +16,11 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-/** The entity graphs load each category in the same query as its item. */
+/** The entity graphs load each category in the same query as its item, and for long lists also the owner. */
 public interface ItemRepository extends JpaRepository<Item, Long>, JpaSpecificationExecutor<Item> {
 
     @Override
-    @EntityGraph(attributePaths = "category")
+    @EntityGraph(attributePaths = {"category", "owner"})
     Page<Item> findAll(Specification<Item> search, Pageable page);
 
     @EntityGraph(attributePaths = "category")
@@ -28,6 +28,12 @@ public interface ItemRepository extends JpaRepository<Item, Long>, JpaSpecificat
 
     @EntityGraph(attributePaths = "category")
     Optional<Item> findWithCategoryById(Long id);
+
+    long countByStatus(ItemStatus status);
+
+    long countByStatusAndHiddenFalse(ItemStatus status);
+
+    long countByCategoryId(Long categoryId);
 
     /** Other requests that change the same item wait until this transaction ends. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
