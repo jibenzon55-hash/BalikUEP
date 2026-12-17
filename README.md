@@ -10,6 +10,7 @@ WS101 Web Systems and Technologies project.
 - **Frontend:** React, Tailwind CSS, Vite
 - **Database:** MySQL for development, TiDB Cloud for the online demo
 - **Photos:** Cloudinary
+- **AI matching:** Gemini through Spring AI 1.1
 - **Hosting:** Docker on Render
 
 ## Progress
@@ -18,14 +19,14 @@ WS101 Web Systems and Technologies project.
 - [x] Item posts with photos, and My Posts
 - [x] Search and filters
 - [x] Claims and verification, and My Claims
-- [ ] AI matching
+- [x] AI matching
 - [ ] Administration
 
 ## Run it on your computer
 
 You need Java 21, Node 20.19 or newer, and Docker.
 
-1. Copy `.env.example` to `.env`, then fill in `JWT_SECRET` and `ADMIN_PASSWORD`. To upload photos, also fill in `CLOUDINARY_URL` from a free account at https://cloudinary.com.
+1. Copy `.env.example` to `.env`, then fill in `JWT_SECRET` and `ADMIN_PASSWORD`. To upload photos, also fill in `CLOUDINARY_URL` from a free account at https://cloudinary.com. For AI matching, fill in `GEMINI_API_KEY` from https://aistudio.google.com/apikey.
 2. Start the database from the project folder:
 
    ```
@@ -51,6 +52,15 @@ You need Java 21, Node 20.19 or newer, and Docker.
 
 Run the backend tests with `sh mvnw test` inside `backend`. They use a temporary in-memory database.
 
+## How AI matching works
+
+1. After a post is created or its text changes, the backend picks up to 10 open posts of the opposite type in the same category. A found date can't be earlier than the lost date, and a person's own posts are skipped.
+2. In the background, it sends their titles, descriptions, places, and dates to Gemini in one request. Names, contact details, and verification questions are never sent.
+3. Gemini returns a score from 0 to 100 and a short reason for each post. The backend checks the reply, then saves the matches that score 60 or higher.
+4. The owners of both posts see the match. If Gemini doesn't answer, they see posts of the same category instead.
+
+A match is only a suggestion. It never approves a claim. To use another Gemini model, set `GEMINI_MODEL`.
+
 ## Put it online
 
 ### 1. Database (TiDB Cloud)
@@ -72,6 +82,7 @@ Run the backend tests with `sh mvnw test` inside `backend`. They use a temporary
    | `ADMIN_EMAIL` | The administrator's login email |
    | `ADMIN_PASSWORD` | A strong password for the administrator |
    | `CLOUDINARY_URL` | `cloudinary://API_KEY:API_SECRET@CLOUD_NAME`, from your Cloudinary account |
+   | `GEMINI_API_KEY` | The API key from Google AI Studio |
 
 4. Wait for the build, then open the `onrender.com` address.
 
@@ -88,6 +99,7 @@ backend/src/main/java/com/balikuep/
   category/   the categories table and its API
   item/       lost and found posts, and search
   claim/      claims on found items, from the answer to the handover
+  match/      AI matching: choosing posts, asking Gemini, and saving the results
   photo/      photo checks and Cloudinary
   common/     error messages and the health check
   config/     security, tokens, startup data, serving the frontend

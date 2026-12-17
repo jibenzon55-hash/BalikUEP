@@ -93,6 +93,15 @@ public class Item {
         this.verificationQuestion = type == ItemType.FOUND ? details.verificationQuestion() : null;
     }
 
+    /** True if the edit changes something that AI matching looks at. */
+    public boolean matchesDifferently(ItemRequest details, Category category) {
+        return !this.category.getId().equals(category.getId())
+                || !title.equals(details.title())
+                || !description.equals(details.description())
+                || !location.equals(details.location())
+                || !itemDate.equals(details.date());
+    }
+
     /** Null removes the photo. */
     public void setPhoto(Photo photo) {
         this.photoUrl = photo == null ? null : photo.url();

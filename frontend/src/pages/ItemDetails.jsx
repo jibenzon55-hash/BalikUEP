@@ -3,6 +3,7 @@ import ClaimItem from "../components/ClaimItem.jsx";
 import ConfirmButton from "../components/ConfirmButton.jsx";
 import ItemLabels from "../components/ItemLabels.jsx";
 import Message from "../components/Message.jsx";
+import PossibleMatches from "../components/PossibleMatches.jsx";
 import ReceivedClaims from "../components/ReceivedClaims.jsx";
 import NotFound from "./NotFound.jsx";
 import { api } from "../lib/api.js";
@@ -55,6 +56,7 @@ function Details({ id }) {
           )}
         </dl>
         {item.mine && <OwnerActions item={item} onChange={reload} />}
+        {item.mine && item.status === "OPEN" && !item.hidden && <PossibleMatches item={item} />}
         {!item.mine && lost && item.status === "OPEN" && (
           <p className="mt-6 rounded-md bg-mist p-4">
             Did you find this?{" "}

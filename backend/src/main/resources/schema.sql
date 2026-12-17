@@ -1,4 +1,4 @@
--- All BalikUEP tables (SRS section 6.2).
+-- All BalikUEP tables (SRS section 6.2), and match_checks, which remembers the latest AI check of a post.
 -- Runs on every start, so each statement must be safe to repeat.
 -- The collation is set here because MySQL and TiDB have different defaults,
 -- and keyword search has to ignore upper and lower case on both.
@@ -69,4 +69,13 @@ CREATE TABLE IF NOT EXISTS matches (
     CONSTRAINT uk_matches_pair UNIQUE (lost_item_id, found_item_id),
     CONSTRAINT fk_matches_lost FOREIGN KEY (lost_item_id) REFERENCES items (id) ON DELETE CASCADE,
     CONSTRAINT fk_matches_found FOREIGN KEY (found_item_id) REFERENCES items (id) ON DELETE CASCADE
+) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS match_checks (
+    item_id    BIGINT      NOT NULL,
+    status     VARCHAR(10) NOT NULL,
+    attempt    INT         NOT NULL,
+    started_at DATETIME(6) NOT NULL,
+    PRIMARY KEY (item_id),
+    CONSTRAINT fk_match_checks_item FOREIGN KEY (item_id) REFERENCES items (id) ON DELETE CASCADE
 ) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;

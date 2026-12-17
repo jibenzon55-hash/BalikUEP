@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import ItemLabels from "../components/ItemLabels.jsx";
 import ItemPhoto from "../components/ItemPhoto.jsx";
+import MatchReason from "../components/MatchReason.jsx";
 import Message from "../components/Message.jsx";
 import PostButtons from "../components/PostButtons.jsx";
 import { formatDate } from "../lib/format.js";
@@ -35,11 +36,34 @@ export default function MyPosts() {
               {item.pendingClaims > 0 && (
                 <p className="font-semibold text-ink">{describeClaims(item)}</p>
               )}
+              {item.matches.length > 0 && <Matches matches={item.matches} />}
             </div>
           </li>
         ))}
       </ul>
     </>
+  );
+}
+
+/** The best match. The rest are on the post's own page. */
+function Matches({ matches }) {
+  const [best, ...others] = matches;
+  return (
+    <div className="mt-3 border-l-4 border-manila pl-3">
+      <p className="break-words">
+        Possible match:{" "}
+        {/* "relative" keeps this link above the one that covers the whole row */}
+        <Link to={`/items/${best.item.id}`} className="relative z-10 font-semibold text-ink underline">
+          {best.item.title}
+        </Link>
+      </p>
+      <MatchReason match={best} />
+      {others.length > 0 && (
+        <p className="text-muted">
+          Open your post to see {others.length === 1 ? "1 more match" : `${others.length} more matches`}.
+        </p>
+      )}
+    </div>
   );
 }
 

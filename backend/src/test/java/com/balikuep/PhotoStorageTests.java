@@ -99,7 +99,7 @@ class PhotoStorageTests {
     @Test
     void withoutAValidAddressPhotosAreOff() {
         for (String url : new String[] {null, "", "my-key", "cloudinary://<your_api_key>:<your_api_secret>@demo"}) {
-            PhotoStorage off = new PhotoStorage(new AppProperties(null, null, url));
+            PhotoStorage off = new PhotoStorage(new AppProperties(null, null, url, null));
             assertProblem(off, PNG, 503);
             off.delete("balikuep/1");
         }
@@ -118,7 +118,7 @@ class PhotoStorageTests {
 
     private PhotoStorage storage() {
         String url = "cloudinary://my-key:my-secret@demo?upload_prefix=http://localhost:" + server.getAddress().getPort();
-        return new PhotoStorage(new AppProperties(null, null, url));
+        return new PhotoStorage(new AppProperties(null, null, url, null));
     }
 
     private static MockMultipartFile file(byte[] content) {

@@ -34,6 +34,13 @@ spring:
       max-file-size: 5MB      # one photo (FR-2.3)
       max-request-size: 6MB   # the photo plus the text fields
 
+  task:
+    execution:
+      pool:
+        # One AI check at a time, because the free Gemini limit counts requests per minute
+        core-size: 1
+        max-size: 1
+
 server:
   port: ${PORT:8080}
   forward-headers-strategy: framework
@@ -53,3 +60,7 @@ app:
     password: ${ADMIN_PASSWORD:}
   # cloudinary://API_KEY:API_SECRET@CLOUD_NAME. Without it, photos are turned off
   cloudinary-url: ${CLOUDINARY_URL:}
+  # Without a key, AI matching is turned off and posts of the same category are shown instead
+  gemini:
+    api-key: ${GEMINI_API_KEY:}
+    model: ${GEMINI_MODEL:gemini-3.5-flash-lite}

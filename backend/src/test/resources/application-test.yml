@@ -9,3 +9,6 @@ app:
   admin:
     email: Admin@Example.com
     password: admin-password
+  # Keeps the tests away from the real Gemini, even when .env has a key
+  gemini:
+    api-key: ""

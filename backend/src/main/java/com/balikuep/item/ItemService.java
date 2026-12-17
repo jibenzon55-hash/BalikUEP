@@ -5,6 +5,8 @@ import com.balikuep.category.CategoryRepository;
 import com.balikuep.claim.ClaimRepository;
 import com.balikuep.claim.ClaimStatus;
 import com.balikuep.common.ApiException;
+import com.balikuep.match.MatchResponse;
+import com.balikuep.match.MatchService;
 import com.balikuep.photo.Photo;
 import com.balikuep.photo.PhotoStorage;
 import com.balikuep.user.User;
@@ -44,15 +46,18 @@ public class ItemService {
     private final CategoryRepository categories;
     private final UserRepository users;
     private final ClaimRepository claims;
+    private final MatchService matching;
     private final PhotoStorage photos;
     private final TransactionTemplate transaction;
 
     public ItemService(ItemRepository items, CategoryRepository categories, UserRepository users,
-                       ClaimRepository claims, PhotoStorage photos, TransactionTemplate transaction) {
+                       ClaimRepository claims, MatchService matching, PhotoStorage photos,
+                       TransactionTemplate transaction) {
         this.items = items;
         this.categories = categories;
         this.users = users;
         this.claims = claims;
+        this.matching = matching;
         this.photos = photos;
         this.transaction = transaction;
     }
@@ -72,8 +77,10 @@ public class ItemService {
     public List<ItemResponse> mine(Long userId) {
         Map<Long, Long> pendingClaims = claims.countPendingByItem(userId).stream().collect(Collectors.toMap(
                 ClaimRepository.PendingClaims::getItemId, ClaimRepository.PendingClaims::getTotal));
+        Map<Long, List<MatchResponse>> matches = matching.forMyPosts(userId);
         return items.findByOwnerIdOrderByCreatedAtDescIdDesc(userId).stream()
-                .map(item -> ItemResponse.forMyPosts(item, pendingClaims.getOrDefault(item.getId(), 0L)))
+                .map(item -> ItemResponse.forMyPosts(item, pendingClaims.getOrDefault(item.getId(), 0L),
+                        matches.getOrDefault(item.getId(), List.of())))
                 .toList();
     }
 
@@ -94,7 +101,11 @@ public class ItemService {
         }
 
         Photo photo = isEmpty(file) ? null : photos.upload(file);
-        Item saved = saveOrDeletePhoto(photo, () -> items.save(new Item(owner, request, category, photo)));
+        Item saved = saveOrDeletePhoto(photo, () -> transaction.execute(status -> {
+            Item item = items.save(new Item(owner, request, category, photo));
+            matching.check(item);
+            return item;
+        }));
         return ItemResponse.from(saved, userId);
     }
 
@@ -122,7 +133,11 @@ public class ItemService {
                 oldPhotoId = item.getPhotoId();
                 item.setPhoto(photo);
             }
+            boolean recheck = item.matchesDifferently(request, category);
             item.edit(request, category);
+            if (recheck) {
+                matching.check(item);
+            }
             return new Result(ItemResponse.from(item, userId), oldPhotoId);
         }));
         photos.delete(result.oldPhotoId());
