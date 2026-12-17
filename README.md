@@ -4,6 +4,21 @@ A lost and found website for the University of Eastern Philippines. Students and
 
 WS101 Web Systems and Technologies project.
 
+## Try it
+
+**Live demo:** https://balikuep.onrender.com
+
+The free server sleeps when nobody is using it, so the first visit can take about a minute. After that, pages open normally.
+
+You can search without an account. For the other steps, use the demo logins, which are sent separately, or register two accounts of your own. All posts, names, and contact details in the demo are made up.
+
+1. **As a visitor:** Search for `calculator`, or filter the posts by type, category, place, or date.
+2. **As the owner:** Open **My posts**. The lost calculator has a possible match, with a score and a reason from AI. Open the match, select **This is mine**, and answer the question. The right answer is "a small star". Your claim then appears in **My claims**.
+3. **As the finder:** Open **My posts** and choose a post with a claim to review. The black drawstring bag has one waiting, and it really holds a white shirt and a blue face towel. Approve the claim to see the claimant's contact details, then select **Mark as returned**.
+4. **As the administrator:** Open **Admin** to see the counts, all posts and claims, and the categories. Set **Visibility** to **Hidden** to find a hidden post, then restore it or hide another one.
+
+To use two accounts at once, open the second one in a private window.
+
 ## Technology
 
 - **Backend:** Spring Boot 3.5, Java 21, Spring Security with JWT, Spring Data JPA
